@@ -1,0 +1,8 @@
+node_modules/
+.env
+/generated/prisma
+dist/
+.next/
+*.log
+.DS_Store
+Thumbs.db
