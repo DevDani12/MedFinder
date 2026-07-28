@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  password   String
+  role       String   @default("admin")
+  created_at DateTime @default(now())
+}
+
+model inventory {
+  id             Int        @id(map: "Inventory_pkey") @default(autoincrement())
+  pharmacy_id    Int
+  medicine_id    Int
+  price          Float
+  stock_quantity Int        @default(0)
+  expiry_date    DateTime?
+  medicines      medicines  @relation(fields: [medicine_id], references: [id], map: "Inventory_medicine_id_fkey")
+  pharmacies     pharmacies @relation(fields: [pharmacy_id], references: [id], map: "Inventory_pharmacy_id_fkey")
+
+  @@unique([pharmacy_id, medicine_id], map: "Inventory_pharmacy_id_medicine_id_key")
+}
+
+model medicines {
+  id                    Int         @id(map: "Medicine_pkey") @default(autoincrement())
+  name                  String
+  generic_name          String?
+  dosage                String?
+  category              String?
+  manufacturer          String?
+  description           String?
+  requires_prescription Boolean     @default(false)
+  inventory             inventory[]
+  reservations          reservations[]
+}
+
+model pharmacies {
+  id            Int         @id(map: "Pharmacy_pkey") @default(autoincrement())
+  name          String
+  address       String
+  city          String
+  state         String
+  zip_code      String
+  phone         String?
+  email         String?
+  password      String?
+  latitude      Float?
+  longitude     Float?
+  opening_hours String?
+  is_active     Boolean     @default(true)
+  status        String      @default("APPROVED")
+  created_at    DateTime    @default(now())
+  updated_at    DateTime    @default(now())
+  inventory     inventory[]
+  reservations  reservations[]
+}
+
+model reservations {
+  id               Int         @id @default(autoincrement())
+  pharmacy_id      Int
+  medicine_id      Int
+  quantity         Int
+  patient_phone    String
+  prescription_url String?
+  status           String      @default("PENDING")
+  created_at       DateTime    @default(now())
+  pharmacies       pharmacies  @relation(fields: [pharmacy_id], references: [id])
+  medicines        medicines   @relation(fields: [medicine_id], references: [id])
+}

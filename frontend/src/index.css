@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+body {
+  background: #020617;
+  color: white;
+  font-family: 'Noto Sans Ethiopic', 'Poppins', Inter, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
