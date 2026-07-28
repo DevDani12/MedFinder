@@ -19,10 +19,30 @@ const categories = [
 ];
 
 const featuredMeds = [
-  { name: "Paracetamol", generic: "Acetaminophen", dosage: "500mg", price: "35", tag: "Best Seller", rx: false },
-  { name: "Amoxil", generic: "Amoxicillin", dosage: "500mg", price: "55", tag: "Prescription", rx: true },
-  { name: "Insulin Glargine", generic: "Insulin", dosage: "100 U/mL", price: "420", tag: "Prescription", rx: true },
-  { name: "Omeprazole", generic: "PPI", dosage: "20mg", price: "28", tag: "Popular", rx: false },
+  {
+    name: "Paracetamol", generic: "Acetaminophen", dosage: "500mg", price: "35", tag: "Best Seller", rx: false,
+    indication: "Relieves mild to moderate pain (headache, toothache, menstrual cramps) and reduces fever.",
+    dosageInfo: "Adults and children 12+: 1-2 tablets every 4-6 hours as needed. Do not exceed 8 tablets (4g) in 24 hours.",
+    precautions: "Avoid if you have severe liver disease. Do not take with other paracetamol-containing products. Avoid alcohol while taking this medication.",
+  },
+  {
+    name: "Amoxil", generic: "Amoxicillin", dosage: "500mg", price: "55", tag: "Prescription", rx: true,
+    indication: "Treats bacterial infections including respiratory tract infections, ear infections, urinary tract infections, and skin infections.",
+    dosageInfo: "Adults: 250-500 mg every 8 hours or 500-875 mg every 12 hours depending on severity. Complete the full course even if symptoms improve.",
+    precautions: "May cause allergic reactions in patients allergic to penicillin. Common side effects include diarrhea, nausea, and skin rash. Use with caution if you have kidney disease.",
+  },
+  {
+    name: "Insulin Glargine", generic: "Insulin", dosage: "100 U/mL", price: "420", tag: "Prescription", rx: true,
+    indication: "Long-acting insulin for managing type 1 and type 2 diabetes mellitus to control blood sugar levels.",
+    dosageInfo: "Administer subcutaneously once daily at the same time each day. Dosage is individualized based on metabolic needs, blood glucose monitoring, and glycemic control.",
+    precautions: "Do not mix with other insulins in the same syringe. Monitor blood sugar regularly. May cause hypoglycemia (low blood sugar). Adjust dosage during illness or changes in physical activity.",
+  },
+  {
+    name: "Omeprazole", generic: "PPI", dosage: "20mg", price: "28", tag: "Popular", rx: false,
+    indication: "Treats gastroesophageal reflux disease (GERD), gastric ulcers, duodenal ulcers, and other conditions caused by excess stomach acid.",
+    dosageInfo: "Adults: 20 mg once daily before a meal (usually breakfast). Swallow capsule whole. Duration depends on condition being treated, typically 2-8 weeks.",
+    precautions: "Long-term use may increase risk of vitamin B12 deficiency, bone fractures, and kidney issues. Avoid if you are taking certain medications like clopidogrel without consulting your doctor.",
+  },
 ];
 
 function NavTabs({ active, onTabChange, resultCount, hasSelection }) {
@@ -200,7 +220,7 @@ function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearc
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {featuredMeds.map((med, i) => (
-            <div key={i} className="rounded-xl border overflow-hidden transition-all hover:shadow-sm" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+            <div key={i} onClick={() => setSelectedMed(med)} className="rounded-xl border overflow-hidden transition-all hover:shadow-sm hover:-translate-y-0.5 cursor-pointer" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
               <div className="h-24 flex items-center justify-center relative" style={{ backgroundColor: C.mint }}>
                 <i className="fa-solid fa-pills text-3xl" style={{ color: C.primary, opacity: 0.3 }}></i>
                 <span className="absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: med.tag === "Best Seller" ? "#f59e0b" : med.tag === "Popular" ? C.primary : C.dark }}>{med.tag}</span>
@@ -383,6 +403,78 @@ function SuccessView({ booking, onHome }) {
   );
 }
 
+function MedicineModal({ med, onClose }) {
+  if (!med) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
+      <div className="rounded-2xl border w-full max-w-lg max-h-[85vh] overflow-y-auto shadow-xl" onClick={e => e.stopPropagation()} style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+        <div className="flex items-center justify-between p-5 border-b sticky top-0" style={{ backgroundColor: C.white, borderColor: "#e5e7eb", zIndex: 1 }}>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ backgroundColor: C.mint, color: C.primary }}>
+              <i className="fa-solid fa-pills"></i>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold" style={{ color: C.dark }}>{med.name}</h3>
+              <p className="text-xs" style={{ color: "#6b7280" }}>{med.dosage}</p>
+            </div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:opacity-80" style={{ backgroundColor: C.mint, color: "#6b7280" }}>
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div className="p-5 space-y-5">
+          {/* Price & Prescription Status */}
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-[11px]" style={{ color: "#9ca3af" }}>Price</span>
+              <p className="text-2xl font-bold" style={{ color: C.primary }}>ETB {med.price}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              {med.rx ? (
+                <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 border border-amber-200 flex items-center gap-1">
+                  <i className="fa-solid fa-prescription"></i> Prescription (Rx)
+                </span>
+              ) : (
+                <span className="text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1" style={{ backgroundColor: "#d1fae5", color: "#065f46", border: "1px solid #a7f3d0" }}>
+                  <i className="fa-solid fa-shop"></i> OTC
+                </span>
+              )}
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: med.tag === "Best Seller" ? "#f59e0b" : med.tag === "Popular" ? C.primary : C.dark }}>
+                {med.tag}
+              </span>
+            </div>
+          </div>
+
+          {/* Indication */}
+          <div className="rounded-xl p-4" style={{ backgroundColor: C.mint }}>
+            <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: C.dark }}>
+              <i className="fa-solid fa-circle-info" style={{ color: C.primary }}></i> Indication / Usage
+            </h4>
+            <p className="text-sm leading-relaxed" style={{ color: "#374151" }}>{med.indication}</p>
+          </div>
+
+          {/* Dosage */}
+          <div>
+            <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: C.dark }}>
+              <i className="fa-solid fa-clock" style={{ color: C.primary }}></i> Dosage & Administration
+            </h4>
+            <p className="text-sm leading-relaxed" style={{ color: "#374151" }}>{med.dosageInfo}</p>
+          </div>
+
+          {/* Precautions */}
+          <div className="rounded-xl p-4" style={{ backgroundColor: "#fffbeb", border: "1px solid #fde68a" }}>
+            <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: "#92400e" }}>
+              <i className="fa-solid fa-triangle-exclamation" style={{ color: "#d97706" }}></i> Precautions & Warnings
+            </h4>
+            <p className="text-sm leading-relaxed" style={{ color: "#78350f" }}>{med.precautions}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function NewHome() {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
@@ -406,6 +498,7 @@ export default function NewHome() {
   const [showMap, setShowMap] = useState(false);
   const [phoneErr, setPhoneErr] = useState(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
+  const [selectedMed, setSelectedMed] = useState(null);
 
   function applyManualLocation() {
     const lat = parseFloat(manualLat);
@@ -495,6 +588,8 @@ export default function NewHome() {
       {screen === "DETAIL" && selectedItem && <DetailView item={selectedItem} onBack={() => setScreen("RESULTS")} onReserve={() => setScreen("RESERVE")} />}
       {screen === "RESERVE" && selectedItem && <ReserveView item={selectedItem} qty={qty} setQty={setQty} phone={phone} setPhone={setPhone} preview={prescriptionPreview} onFile={handleFile} total={total} onSubmit={handleReserve} onBack={() => setScreen("DETAIL")} phoneErr={phoneErr} phoneTouched={phoneTouched} setPhoneTouched={setPhoneTouched} validatePhone={validatePhone} />}
       {screen === "SUCCESS" && booking && <SuccessView booking={booking} onHome={reset} />}
+
+      <MedicineModal med={selectedMed} onClose={() => setSelectedMed(null)} />
 
       {!isResults && screen !== "DETAIL" && screen !== "RESERVE" && screen !== "SUCCESS" && (
         <footer className="text-center py-6 border-t text-xs" style={{ borderColor: "#e5e7eb", color: "#9ca3af" }}>
