@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
@@ -89,7 +89,7 @@ function ScreenWrapper({ children, className = "" }) {
   );
 }
 
-function HomeScreen({ searchQuery, setSearchQuery, error, isSearching, handleSearch, quickMeds, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation }) {
+function HomeScreen({ searchQuery, setSearchQuery, error, isSearching, handleSearch, quickMeds, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation, setUserLat, setUserLon, setLocationName, setLocationStatus }) {
   const { t } = useTranslation();
   return (
     <ScreenWrapper>
@@ -125,12 +125,20 @@ function HomeScreen({ searchQuery, setSearchQuery, error, isSearching, handleSea
             </button>
           </div>
           {locationStatus === "error" && !showManualInput && (
-            <button
-              onClick={() => setShowManualInput(true)}
-              className="text-xs underline opacity-70 hover:opacity-100 mt-1"
-            >
-              {t("location.manual")}
-            </button>
+            <div className="flex gap-2 mt-1">
+              <button
+                onClick={() => { setUserLat(9.03); setUserLon(38.74); setLocationName("Addis Ababa (Default)"); setLocationStatus("success"); }}
+                className="text-xs underline opacity-70 hover:opacity-100"
+              >
+                {t("location.useDefault")}
+              </button>
+              <button
+                onClick={() => setShowManualInput(true)}
+                className="text-xs underline opacity-70 hover:opacity-100"
+              >
+                {t("location.manual")}
+              </button>
+            </div>
           )}
           {showManualInput && (
             <div className="border-t border-white/15 pt-3 mt-2 space-y-2">
@@ -469,6 +477,10 @@ export default function Home() {
   const [phoneError, setPhoneError] = useState(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
 
+  useEffect(() => {
+    getLocation();
+  }, []);
+
   function applyManualLocation() {
     const lat = parseFloat(manualLat);
     const lon = parseFloat(manualLon);
@@ -641,6 +653,10 @@ export default function Home() {
           manualLon={manualLon}
           setManualLon={setManualLon}
           applyManualLocation={applyManualLocation}
+          setUserLat={setUserLat}
+          setUserLon={setUserLon}
+          setLocationName={setLocationName}
+          setLocationStatus={setLocationStatus}
         />
       )}
 

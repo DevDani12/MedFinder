@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
 import { validateEmail, validatePhone, validateRequired } from "../utils/validation";
+import LocationPicker from "../components/LocationPicker";
 
 const C = { primary: "#008E9B", dark: "#083F4D", mint: "#EDF6F7", white: "#FFFFFF" };
 
@@ -157,15 +158,14 @@ export default function PharmacyRegister() {
                   className="w-full border rounded-xl py-3 px-4 text-sm focus:outline-none" style={{ borderColor: errors.email && touched.email ? "#ef4444" : "#e5e7eb", color: "#1f2937" }} />
                 {errors.email && touched.email && <p className="text-xs mt-1" style={{ color: "#ef4444" }}>{errors.email}</p>}
               </div>
-              <div>
-                <label className="block text-sm font-semibold mb-1" style={{ color: "#374151" }}>{t("location.latitude")}</label>
-                <input name="latitude" type="number" step="any" value={form.latitude} onChange={handleChange} placeholder="9.0100"
-                  className="w-full border rounded-xl py-3 px-4 text-sm focus:outline-none" style={{ borderColor: "#e5e7eb", color: "#1f2937" }} />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold mb-1" style={{ color: "#374151" }}>{t("location.longitude")}</label>
-                <input name="longitude" type="number" step="any" value={form.longitude} onChange={handleChange} placeholder="38.7750"
-                  className="w-full border rounded-xl py-3 px-4 text-sm focus:outline-none" style={{ borderColor: "#e5e7eb", color: "#1f2937" }} />
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-semibold mb-2" style={{ color: "#374151" }}>{t("location.current")}</label>
+                <LocationPicker
+                  latitude={form.latitude ? parseFloat(form.latitude) : null}
+                  longitude={form.longitude ? parseFloat(form.longitude) : null}
+                  onLocationChange={(lat, lng) => setForm({ ...form, latitude: lat.toString(), longitude: lng.toString() })}
+                  height="250px"
+                />
               </div>
             </div>
 

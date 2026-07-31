@@ -46,7 +46,7 @@ export default function PharmacyLogin() {
       const res = await api.post("/auth/pharmacy/login", form);
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
-      navigate("/dashboard");
+      navigate("/pharmacy/dashboard");
     } catch (err) {
       setError(err.response?.data?.error || t("auth.invalidCredentials"));
     } finally {

@@ -46,7 +46,8 @@
     "latitude": "ኬክሮስ (ላቲቲዩድ)",
     "longitude": "ኬንትሮስ (ሎንጊቲዩድ)",
     "apply": "ተጠቀም",
-    "gpsUnavailable": "ጂፒኤስ አይገኝም"
+    "gpsUnavailable": "ጂፒኤስ አይገኝም",
+    "useDefault": "አዲስ አበባ ተጠቀም"
   },
   "medicine": {
     "info": "የመድኃኒት መረጃ",
@@ -170,5 +171,13 @@
     "en": "English",
     "om": "Afaan Oromo",
     "ti": "ትግርኛ"
+  },
+  "modal": {
+    "indication": "አመላካች / አጠቃቀም",
+    "dosage": "መጠን እና አሰጣጥ",
+    "precautions": "ጥንቃቄዎች እና ማስጠንቀቂያዎች",
+    "price": "ዋጋ",
+    "prescriptionRx": "በሐኪም የሚታዘዝ (Rx)",
+    "otc": "OTC"
   }
 }

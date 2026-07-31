@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
@@ -21,27 +21,27 @@ const categories = [
 const featuredMeds = [
   {
     name: "Paracetamol", generic: "Acetaminophen", dosage: "500mg", price: "35", tag: "Best Seller", rx: false,
-    indication: "Relieves mild to moderate pain (headache, toothache, menstrual cramps) and reduces fever.",
-    dosageInfo: "Adults and children 12+: 1-2 tablets every 4-6 hours as needed. Do not exceed 8 tablets (4g) in 24 hours.",
-    precautions: "Avoid if you have severe liver disease. Do not take with other paracetamol-containing products. Avoid alcohol while taking this medication.",
+    indication: "Relieves mild-to-moderate pain (headache, toothache, muscle pain) and reduces fever.",
+    dosageInfo: "Adults: 1-2 tablets every 4-6 hours as needed. Never exceed 8 tablets (4,000 mg) in 24 hours.",
+    precautions: "Overdosing causes severe liver damage. Avoid taking with other flu/cold meds that also contain paracetamol.",
   },
   {
     name: "Amoxil", generic: "Amoxicillin", dosage: "500mg", price: "55", tag: "Prescription", rx: true,
     indication: "Treats bacterial infections including respiratory tract infections, ear infections, urinary tract infections, and skin infections.",
-    dosageInfo: "Adults: 250-500 mg every 8 hours or 500-875 mg every 12 hours depending on severity. Complete the full course even if symptoms improve.",
-    precautions: "May cause allergic reactions in patients allergic to penicillin. Common side effects include diarrhea, nausea, and skin rash. Use with caution if you have kidney disease.",
+    dosageInfo: "Adults: 250-500 mg every 8 hours or 500-875 mg every 12 hours. Complete the full course even if symptoms improve.",
+    precautions: "May cause allergic reactions in penicillin-allergic patients. Common side effects: diarrhea, nausea, skin rash. Use with caution if you have kidney disease.",
   },
   {
     name: "Insulin Glargine", generic: "Insulin", dosage: "100 U/mL", price: "420", tag: "Prescription", rx: true,
-    indication: "Long-acting insulin for managing type 1 and type 2 diabetes mellitus to control blood sugar levels.",
-    dosageInfo: "Administer subcutaneously once daily at the same time each day. Dosage is individualized based on metabolic needs, blood glucose monitoring, and glycemic control.",
-    precautions: "Do not mix with other insulins in the same syringe. Monitor blood sugar regularly. May cause hypoglycemia (low blood sugar). Adjust dosage during illness or changes in physical activity.",
+    indication: "Long-acting insulin for managing type 1 and type 2 diabetes to control blood sugar levels.",
+    dosageInfo: "Inject subcutaneously once daily at the same time each day. Dosage is individualized based on blood glucose monitoring and metabolic needs.",
+    precautions: "Do not mix with other insulins. Monitor blood sugar regularly. May cause hypoglycemia (low blood sugar). Adjust dose during illness or changes in activity.",
   },
   {
     name: "Omeprazole", generic: "PPI", dosage: "20mg", price: "28", tag: "Popular", rx: false,
-    indication: "Treats gastroesophageal reflux disease (GERD), gastric ulcers, duodenal ulcers, and other conditions caused by excess stomach acid.",
-    dosageInfo: "Adults: 20 mg once daily before a meal (usually breakfast). Swallow capsule whole. Duration depends on condition being treated, typically 2-8 weeks.",
-    precautions: "Long-term use may increase risk of vitamin B12 deficiency, bone fractures, and kidney issues. Avoid if you are taking certain medications like clopidogrel without consulting your doctor.",
+    indication: "Treats GERD, gastric ulcers, duodenal ulcers, and other conditions caused by excess stomach acid.",
+    dosageInfo: "Adults: 20 mg once daily before a meal (usually breakfast). Swallow capsule whole. Typical course: 2-8 weeks depending on condition.",
+    precautions: "Long-term use may increase risk of vitamin B12 deficiency, bone fractures, and kidney issues. Consult your doctor before use with other medications.",
   },
 ];
 
@@ -106,7 +106,7 @@ function BackBtn({ onClick, label }) {
   );
 }
 
-function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearch, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation }) {
+function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearch, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation, onMedClick, setUserLat, setUserLon, setLocationName, setLocationStatus }) {
   const { t } = useTranslation();
   return (
     <>
@@ -177,7 +177,19 @@ function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearc
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-semibold" style={{ color: C.dark }}>{t("location.current")}</p>
-              <p className="text-xs truncate" style={{ color: "#6b7280" }}>{locationName}</p>
+              {userLat && userLon ? (
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[11px] font-mono font-medium" style={{ color: C.primary }}>
+                    {t("location.latitude")}: {userLat.toFixed(4)}
+                  </span>
+                  <span className="text-[10px]" style={{ color: "#9ca3af" }}>|</span>
+                  <span className="text-[11px] font-mono font-medium" style={{ color: C.primary }}>
+                    {t("location.longitude")}: {userLon.toFixed(4)}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs truncate" style={{ color: "#6b7280" }}>{locationName}</p>
+              )}
             </div>
             <button onClick={getLocation} disabled={locationStatus === "loading"}
               className="text-xs font-medium px-3 py-1.5 rounded-lg transition-all disabled:opacity-60" style={{ backgroundColor: C.mint, color: C.primary }}>
@@ -186,7 +198,10 @@ function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearc
             </button>
           </div>
           {locationStatus === "error" && !showManualInput && (
-            <button onClick={() => setShowManualInput(true)} className="text-xs underline mt-1" style={{ color: C.primary }}>{t("location.manual")}</button>
+            <div className="flex gap-2 mt-1">
+              <button onClick={() => { setUserLat(9.03); setUserLon(38.74); setLocationName("Addis Ababa (Default)"); setLocationStatus("success"); }} className="text-xs underline" style={{ color: C.primary }}>{t("location.useDefault")}</button>
+              <button onClick={() => setShowManualInput(true)} className="text-xs underline" style={{ color: C.primary }}>{t("location.manual")}</button>
+            </div>
           )}
           {showManualInput && (
             <div className="border-t pt-2 mt-2 space-y-2" style={{ borderColor: "#e5e7eb" }}>
@@ -220,7 +235,7 @@ function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearc
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
           {featuredMeds.map((med, i) => (
-            <div key={i} onClick={() => setSelectedMed(med)} className="rounded-xl border overflow-hidden transition-all hover:shadow-sm hover:-translate-y-0.5 cursor-pointer" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+            <div key={i} onClick={() => onMedClick(med)} className="rounded-xl border overflow-hidden transition-all hover:shadow-sm hover:-translate-y-0.5 cursor-pointer" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
               <div className="h-24 flex items-center justify-center relative" style={{ backgroundColor: C.mint }}>
                 <i className="fa-solid fa-pills text-3xl" style={{ color: C.primary, opacity: 0.3 }}></i>
                 <span className="absolute top-2 left-2 text-[10px] font-semibold px-2 py-0.5 rounded-full text-white" style={{ backgroundColor: med.tag === "Best Seller" ? "#f59e0b" : med.tag === "Popular" ? C.primary : C.dark }}>{med.tag}</span>
@@ -335,8 +350,8 @@ function ReserveView({ item, qty, setQty, phone, setPhone, preview, onFile, tota
         </div>
         <div>
           <label className="text-xs font-semibold mb-1.5 block" style={{ color: "#374151" }}>{t("reserve.phone")}</label>
-          <input type="tel" placeholder={t("reserve.phonePlaceholder")} value={phone} onChange={e => { setPhone(e.target.value); if (phoneTouched) setPhoneError(validatePhone(e.target.value)); }}
-            onBlur={() => { setPhoneTouched(true); setPhoneError(validatePhone(phone)); }}
+          <input type="tel" placeholder={t("reserve.phonePlaceholder")} value={phone} onChange={e => { setPhone(e.target.value); if (phoneTouched) setPhoneErr(validatePhone(e.target.value)); }}
+            onBlur={() => { setPhoneTouched(true); setPhoneErr(validatePhone(phone)); }}
             className="w-full border rounded-xl py-2.5 px-4 text-sm focus:outline-none" style={{ borderColor: phoneErr && phoneTouched ? "#ef4444" : "#e5e7eb", color: "#1f2937" }} required />
           {phoneErr && phoneTouched && <p className="text-xs mt-1" style={{ color: "#ef4444" }}>{phoneErr}</p>}
         </div>
@@ -404,6 +419,7 @@ function SuccessView({ booking, onHome }) {
 }
 
 function MedicineModal({ med, onClose }) {
+  const { t } = useTranslation();
   if (!med) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" onClick={onClose}>
@@ -427,13 +443,13 @@ function MedicineModal({ med, onClose }) {
           {/* Price & Prescription Status */}
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[11px]" style={{ color: "#9ca3af" }}>Price</span>
+              <span className="text-[11px]" style={{ color: "#9ca3af" }}>{t("modal.price")}</span>
               <p className="text-2xl font-bold" style={{ color: C.primary }}>ETB {med.price}</p>
             </div>
             <div className="flex items-center gap-2">
               {med.rx ? (
                 <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 border border-amber-200 flex items-center gap-1">
-                  <i className="fa-solid fa-prescription"></i> Prescription (Rx)
+                  <i className="fa-solid fa-prescription"></i> {t("modal.prescriptionRx")}
                 </span>
               ) : (
                 <span className="text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1" style={{ backgroundColor: "#d1fae5", color: "#065f46", border: "1px solid #a7f3d0" }}>
@@ -449,7 +465,7 @@ function MedicineModal({ med, onClose }) {
           {/* Indication */}
           <div className="rounded-xl p-4" style={{ backgroundColor: C.mint }}>
             <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: C.dark }}>
-              <i className="fa-solid fa-circle-info" style={{ color: C.primary }}></i> Indication / Usage
+              <i className="fa-solid fa-circle-info" style={{ color: C.primary }}></i> {t("modal.indication")}
             </h4>
             <p className="text-sm leading-relaxed" style={{ color: "#374151" }}>{med.indication}</p>
           </div>
@@ -457,7 +473,7 @@ function MedicineModal({ med, onClose }) {
           {/* Dosage */}
           <div>
             <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: C.dark }}>
-              <i className="fa-solid fa-clock" style={{ color: C.primary }}></i> Dosage & Administration
+              <i className="fa-solid fa-clock" style={{ color: C.primary }}></i> {t("modal.dosage")}
             </h4>
             <p className="text-sm leading-relaxed" style={{ color: "#374151" }}>{med.dosageInfo}</p>
           </div>
@@ -465,7 +481,7 @@ function MedicineModal({ med, onClose }) {
           {/* Precautions */}
           <div className="rounded-xl p-4" style={{ backgroundColor: "#fffbeb", border: "1px solid #fde68a" }}>
             <h4 className="text-xs font-bold flex items-center gap-1.5 mb-2" style={{ color: "#92400e" }}>
-              <i className="fa-solid fa-triangle-exclamation" style={{ color: "#d97706" }}></i> Precautions & Warnings
+              <i className="fa-solid fa-triangle-exclamation" style={{ color: "#d97706" }}></i> {t("modal.precautions")}
             </h4>
             <p className="text-sm leading-relaxed" style={{ color: "#78350f" }}>{med.precautions}</p>
           </div>
@@ -499,6 +515,10 @@ export default function NewHome() {
   const [phoneErr, setPhoneErr] = useState(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [selectedMed, setSelectedMed] = useState(null);
+
+  useEffect(() => {
+    getLocation();
+  }, []);
 
   function applyManualLocation() {
     const lat = parseFloat(manualLat);
@@ -561,7 +581,7 @@ export default function NewHome() {
     <div className="min-h-screen" style={{ backgroundColor: C.white }}>
       {!isResults && <TopNav activeScreen={screen} setActiveScreen={setScreen} searchResults={searchResults} selectedItem={selectedItem} />}
 
-      {screen === "HOME" && <HomeView searchQuery={searchQuery} setSearchQuery={setSearchQuery} error={error} isSearching={isSearching} handleSearch={handleSearch} userLat={userLat} userLon={userLon} locationName={locationName} getLocation={getLocation} locationStatus={locationStatus} showManualInput={showManual} setShowManualInput={setShowManual} manualLat={manualLat} setManualLat={setManualLat} manualLon={manualLon} setManualLon={setManualLon} applyManualLocation={applyManualLocation} />}
+      {screen === "HOME" && <HomeView searchQuery={searchQuery} setSearchQuery={setSearchQuery} error={error} isSearching={isSearching} handleSearch={handleSearch} userLat={userLat} userLon={userLon} locationName={locationName} getLocation={getLocation} locationStatus={locationStatus} showManualInput={showManual} setShowManualInput={setShowManual} manualLat={manualLat} setManualLat={setManualLat} manualLon={manualLon} setManualLon={setManualLon} applyManualLocation={applyManualLocation} onMedClick={setSelectedMed} setUserLat={setUserLat} setUserLon={setUserLon} setLocationName={setLocationName} setLocationStatus={setLocationStatus} />}
 
       {isResults && (
         <>

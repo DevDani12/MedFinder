@@ -46,7 +46,8 @@
     "latitude": "Latiitiwudii",
     "longitude": "Loongitiwudii",
     "apply": "Fayyadami",
-    "gpsUnavailable": "GPS hin jiru"
+    "gpsUnavailable": "GPS hin jiru",
+    "useDefault": "Finfinnee fayyadami"
   },
   "medicine": {
     "info": "Oduu Qorichaa",
@@ -171,5 +172,13 @@
     "en": "English",
     "om": "Afaan Oromo",
     "ti": "ትግርኛ"
+  },
+  "modal": {
+    "indication": "Fayyadama / Akkaataa Itti Fayyadaman",
+    "dosage": "Baay'ina fi Tartiiba Fayyadamaa",
+    "precautions": "Ofeegaa fi Akeekkachiisa",
+    "price": "Gatii",
+    "prescriptionRx": "Ajaja Hakiimii (Rx)",
+    "otc": "OTC"
   }
 }

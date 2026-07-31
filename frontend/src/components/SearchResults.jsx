@@ -53,7 +53,7 @@ export default function SearchResults({ results, query, onBack, onSelect }) {
                   <span className="truncate">{item.pharmacy_name.split(" (")[0]}</span>
                 </span>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 ml-2" style={{ backgroundColor: C.mint, color: C.primary }}>
-                  {t("search.distance")}: {item.distance} {t("search.km")}
+                  {t("search.distance")}: {item.distance != null ? item.distance : "-"} {t("search.km")}
                 </span>
               </div>
             </div>

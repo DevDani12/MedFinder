@@ -46,7 +46,8 @@
     "latitude": "ኬክሮስ (ላቲቲዩድ)",
     "longitude": "ኬንትሮስ (ሎንጊቲዩድ)",
     "apply": "ተጠቐም",
-    "gpsUnavailable": "ጂፒኤስ ኣይርከብን"
+    "gpsUnavailable": "ጂፒኤስ ኣይርከብን",
+    "useDefault": "ኣዲስ ኣበባ ተጠቐም"
   },
   "medicine": {
     "info": "ሓበሬታ መድሃኒት",
@@ -170,5 +171,13 @@
     "en": "English",
     "om": "Afaan Oromo",
     "ti": "ትግርኛ"
+  },
+  "modal": {
+    "indication": "መረዳኢ / ኣጠቃቀም",
+    "dosage": "መጠን ንኣሰራርሓ",
+    "precautions": "ጥንቃቐታት ንማስጠንቀቕታታት",
+    "price": "ዋጋ",
+    "prescriptionRx": "ብሓኪም ዝታዘዝ (Rx)",
+    "otc": "OTC"
   }
 }

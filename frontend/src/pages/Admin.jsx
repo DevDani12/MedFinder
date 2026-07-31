@@ -206,15 +206,22 @@ export default function Admin() {
                       <th className="pb-3 pt-3">{t("medicine.expiry")}</th>
                     </tr></thead>
                     <tbody>
-                      {inventory.map(i => (
-                        <tr key={i.id} className="border-b" style={{ borderColor: "#f3f4f6" }}>
-                          <td className="py-3 pr-4 px-4" style={{ color: C.dark }}>{i.pharmacies?.name}</td>
-                          <td className="py-3 pr-4">{i.medicines?.name}</td>
-                          <td className="py-3 pr-4 font-semibold" style={{ color: C.primary }}>{i.price} {t("search.birr")}</td>
-                          <td className="py-3 pr-4">{i.stock_quantity}</td>
-                          <td className="py-3">{i.expiry_date ? new Date(i.expiry_date).toLocaleDateString() : "—"}</td>
-                        </tr>
-                      ))}
+                      {inventory.map(i => {
+                        const medicineName = i.medicines?.name || i.medicine_name || i.name || "—";
+                        const pharmacyName = i.pharmacies?.name || i.pharmacy_name || "—";
+                        const stockQty = i.stock_quantity ?? i.quantity ?? i.stockQuantity;
+                        const expiryRaw = i.expiry_date || i.expiryDate || i.expiry;
+                        const expiryDisplay = expiryRaw ? new Date(expiryRaw).toLocaleDateString() : "—";
+                        return (
+                          <tr key={i.id} className="border-b" style={{ borderColor: "#f3f4f6" }}>
+                            <td className="py-3 pr-4 px-4" style={{ color: C.dark }}>{pharmacyName}</td>
+                            <td className="py-3 pr-4">{medicineName}</td>
+                            <td className="py-3 pr-4 font-semibold" style={{ color: C.primary }}>{i.price} {t("search.birr")}</td>
+                            <td className="py-3 pr-4">{stockQty != null ? stockQty : "—"}</td>
+                            <td className="py-3">{expiryDisplay}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

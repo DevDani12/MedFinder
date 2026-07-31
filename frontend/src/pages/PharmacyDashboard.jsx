@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import LocationPicker from "../components/LocationPicker";
 
 const C = { primary: "#008E9B", dark: "#083F4D", mint: "#EDF6F7", white: "#FFFFFF" };
 
@@ -202,22 +203,28 @@ export default function PharmacyDashboard() {
                         <th className="pb-3 pt-3">{t("common.select")}</th>
                       </tr></thead>
                       <tbody>
-                        {inventory.map(i => (
-                          <tr key={i.id} className="border-b" style={{ borderColor: "#f3f4f6" }}>
-                            <td className="py-3 pr-4 px-4 font-medium" style={{ color: C.dark }}>{i.medicines?.name}</td>
-                            <td className="py-3 pr-4 font-semibold" style={{ color: C.primary }}>{i.price} {t("search.birr")}</td>
-                            <td className="py-3 pr-4">{i.stock_quantity}</td>
-                            <td className="py-3 pr-4">{i.expiry_date ? new Date(i.expiry_date).toLocaleDateString() : "—"}</td>
-                            <td className="py-3 flex gap-2">
-                              <button onClick={() => handleEditInv(i)} className="text-xs px-2 py-1 rounded-lg transition-all" style={{ backgroundColor: C.mint, color: C.primary, border: "1px solid #d4edee" }}>
-                                <i className="fa-solid fa-pen-to-square"></i>
-                              </button>
-                              <button onClick={() => handleDelete(i.medicine_id)} className="text-xs px-2 py-1 rounded-lg transition-all" style={{ backgroundColor: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca" }}>
-                                <i className="fa-solid fa-trash-can"></i>
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
+                        {inventory.map(i => {
+                          const medicineName = i.medicines?.name || i.medicine_name || i.name || "—";
+                          const stockQty = i.stock_quantity ?? i.quantity ?? i.stockQuantity;
+                          const expiryRaw = i.expiry_date || i.expiryDate || i.expiry;
+                          const expiryDisplay = expiryRaw ? new Date(expiryRaw).toLocaleDateString() : "—";
+                          return (
+                            <tr key={i.id} className="border-b" style={{ borderColor: "#f3f4f6" }}>
+                              <td className="py-3 pr-4 px-4 font-medium" style={{ color: C.dark }}>{medicineName}</td>
+                              <td className="py-3 pr-4 font-semibold" style={{ color: C.primary }}>{i.price} {t("search.birr")}</td>
+                              <td className="py-3 pr-4">{stockQty != null ? stockQty : "—"}</td>
+                              <td className="py-3 pr-4">{expiryDisplay}</td>
+                              <td className="py-3 flex gap-2">
+                                <button onClick={() => handleEditInv(i)} className="text-xs px-2 py-1 rounded-lg transition-all" style={{ backgroundColor: C.mint, color: C.primary, border: "1px solid #d4edee" }}>
+                                  <i className="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onClick={() => handleDelete(i.medicine_id)} className="text-xs px-2 py-1 rounded-lg transition-all" style={{ backgroundColor: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca" }}>
+                                  <i className="fa-solid fa-trash-can"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
@@ -383,15 +390,14 @@ export default function PharmacyDashboard() {
                         <input type="email" value={profileForm.email} onChange={e => setProfileForm({ ...profileForm, email: e.target.value })}
                           className="w-full border rounded-xl px-3 py-2.5 text-sm focus:outline-none" style={{ borderColor: "#e5e7eb", color: "#1f2937" }} />
                       </div>
-                      <div>
-                        <label className="text-xs mb-1 block" style={{ color: "#6b7280" }}>{t("location.latitude")}</label>
-                        <input type="number" step="0.0001" value={profileForm.latitude} onChange={e => setProfileForm({ ...profileForm, latitude: e.target.value })}
-                          className="w-full border rounded-xl px-3 py-2.5 text-sm focus:outline-none" style={{ borderColor: "#e5e7eb", color: "#1f2937" }} />
-                      </div>
-                      <div>
-                        <label className="text-xs mb-1 block" style={{ color: "#6b7280" }}>{t("location.longitude")}</label>
-                        <input type="number" step="0.0001" value={profileForm.longitude} onChange={e => setProfileForm({ ...profileForm, longitude: e.target.value })}
-                          className="w-full border rounded-xl px-3 py-2.5 text-sm focus:outline-none" style={{ borderColor: "#e5e7eb", color: "#1f2937" }} />
+                      <div className="md:col-span-2">
+                        <label className="text-xs mb-1 block" style={{ color: "#6b7280" }}>{t("location.current")}</label>
+                        <LocationPicker
+                          latitude={profileForm.latitude ? parseFloat(profileForm.latitude) : null}
+                          longitude={profileForm.longitude ? parseFloat(profileForm.longitude) : null}
+                          onLocationChange={(lat, lng) => setProfileForm({ ...profileForm, latitude: lat.toString(), longitude: lng.toString() })}
+                          height="250px"
+                        />
                       </div>
                     </div>
                     <div className="flex gap-3 pt-2">

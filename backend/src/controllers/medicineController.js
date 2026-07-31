@@ -135,7 +135,7 @@ exports.searchMedicine = async (req, res) => {
       withDistance.sort((a, b) => a.distance - b.distance);
       result = withDistance;
     } else {
-      result = rows;
+      result = rows.map((row) => ({ ...row, distance: null }));
     }
 
     await cacheSet(cacheKey, result, 300);

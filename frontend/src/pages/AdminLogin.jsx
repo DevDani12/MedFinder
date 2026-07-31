@@ -46,7 +46,7 @@ export default function AdminLogin() {
       const res = await api.post("/auth/admin/login", form);
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
-      navigate("/");
+      navigate("/admin");
     } catch (err) {
       setError(err.response?.data?.error || t("auth.invalidCredentials"));
     } finally {

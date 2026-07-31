@@ -46,7 +46,8 @@
     "latitude": "Latitude",
     "longitude": "Longitude",
     "apply": "Apply",
-    "gpsUnavailable": "GPS unavailable"
+    "gpsUnavailable": "GPS unavailable",
+    "useDefault": "Use Addis Ababa"
   },
   "medicine": {
     "info": "Medicine Info",
@@ -170,5 +171,13 @@
     "en": "English",
     "om": "Afaan Oromo",
     "ti": "ትግርኛ"
+  },
+  "modal": {
+    "indication": "Indication / Usage",
+    "dosage": "Dosage & Administration",
+    "precautions": "Precautions & Warnings",
+    "price": "Price",
+    "prescriptionRx": "Prescription (Rx)",
+    "otc": "OTC"
   }
 }
