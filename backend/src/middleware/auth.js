@@ -1,9 +1,13 @@
 const jwt = require("jsonwebtoken");
 
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET must be set when NODE_ENV=production");
+}
 const JWT_SECRET = process.env.JWT_SECRET || "medfinder-secret-key";
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "24h";
 
 function generateToken(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: "24h" });
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 }
 
 function verifyToken(token) {

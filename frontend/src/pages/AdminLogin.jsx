@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
 import { validateEmail, validatePassword } from "../utils/validation";
@@ -57,16 +57,9 @@ export default function AdminLogin() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: C.mint }}>
       <div className="max-w-md w-full">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm transition-colors mb-6 hover:opacity-80" style={{ color: "#6b7280" }}>
-          <i className="fa-solid fa-arrow-left" style={{ color: C.primary }}></i>
-          <span>{t("nav.backHome")}</span>
-        </Link>
-
         <div className="rounded-2xl border p-6 sm:p-8" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
           <div className="text-center mb-6">
-            <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto mb-3" style={{ backgroundColor: C.mint, color: C.primary }}>
-              <i className="fa-solid fa-shield-halved"></i>
-            </div>
+            <img src="/logo.png" alt="MedFinder" className="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-sm" />
             <h2 className="text-2xl font-bold" style={{ color: C.dark }}>{t("auth.adminLogin")}</h2>
             <p className="text-sm mt-1" style={{ color: "#6b7280" }}>{t("auth.adminSubtitle")}</p>
           </div>

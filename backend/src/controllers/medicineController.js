@@ -84,7 +84,9 @@ exports.searchMedicine = async (req, res) => {
       orderBy: { price: "asc" },
     });
 
-    const rows = inventoryItems.map((item) => ({
+    const rows = inventoryItems
+      .filter((item) => item.stock_quantity - (item.reserved_quantity || 0) > 0)
+      .map((item) => ({
       pharmacy_id: item.pharmacies.id,
       pharmacy_name: item.pharmacies.name,
       phone_number: item.pharmacies.phone,
@@ -97,7 +99,7 @@ exports.searchMedicine = async (req, res) => {
       generic_name: item.medicines.generic_name,
       dosage: item.medicines.dosage || "",
       is_controlled: item.medicines.requires_prescription ?? false,
-      quantity: item.stock_quantity,
+      quantity: item.stock_quantity - (item.reserved_quantity || 0),
       price: item.price,
     }));
 

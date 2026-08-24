@@ -9,21 +9,69 @@ datasource db {
 
 model users {
   id         Int      @id @default(autoincrement())
-  email      String   @unique
+  email      String?  @unique
+  username   String?  @unique(map: "users_username_unique")
   password   String
   role       String   @default("admin")
+  status     String   @default("ACTIVE")
+  phone      String?
+  full_name  String?
+  location   String?
+  national_id String? @unique(map: "users_national_id_unique")
   created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  reservations reservations[]
+  device_tokens device_tokens[]
+  notifications notifications[]
+}
+
+model device_tokens {
+  id          Int       @id @default(autoincrement())
+  user_id     Int?
+  pharmacy_id Int?
+  role        String    @default("CUSTOMER")
+  token       String    @unique
+  device_type String?
+  is_active   Boolean   @default(true)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  users       users?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  pharmacies  pharmacies? @relation(fields: [pharmacy_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([pharmacy_id])
+  @@index([is_active])
+}
+
+model notifications {
+  id          Int       @id @default(autoincrement())
+  user_id     Int?
+  pharmacy_id Int?
+  role        String    @default("CUSTOMER")
+  title       String
+  body        String
+  type        String
+  data        Json?
+  is_read     Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  users       users?    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  pharmacies  pharmacies? @relation(fields: [pharmacy_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, is_read])
+  @@index([pharmacy_id, is_read])
+  @@index([created_at])
 }
 
 model inventory {
-  id             Int        @id(map: "Inventory_pkey") @default(autoincrement())
-  pharmacy_id    Int
-  medicine_id    Int
-  price          Float
-  stock_quantity Int        @default(0)
-  expiry_date    DateTime?
-  medicines      medicines  @relation(fields: [medicine_id], references: [id], map: "Inventory_medicine_id_fkey")
-  pharmacies     pharmacies @relation(fields: [pharmacy_id], references: [id], map: "Inventory_pharmacy_id_fkey")
+  id               Int          @id(map: "Inventory_pkey") @default(autoincrement())
+  pharmacy_id      Int
+  medicine_id      Int
+  price            Float
+  stock_quantity   Int          @default(0)
+  reserved_quantity Int         @default(0)
+  expiry_date      DateTime?
+  medicines        medicines    @relation(fields: [medicine_id], references: [id], map: "Inventory_medicine_id_fkey")
+  pharmacies       pharmacies   @relation(fields: [pharmacy_id], references: [id], map: "Inventory_pharmacy_id_fkey")
 
   @@unique([pharmacy_id, medicine_id], map: "Inventory_pharmacy_id_medicine_id_key")
 }
@@ -60,17 +108,60 @@ model pharmacies {
   updated_at    DateTime    @default(now())
   inventory     inventory[]
   reservations  reservations[]
+  device_tokens device_tokens[]
+  notifications notifications[]
 }
 
 model reservations {
-  id               Int         @id @default(autoincrement())
-  pharmacy_id      Int
-  medicine_id      Int
-  quantity         Int
-  patient_phone    String
-  prescription_url String?
-  status           String      @default("PENDING")
-  created_at       DateTime    @default(now())
-  pharmacies       pharmacies  @relation(fields: [pharmacy_id], references: [id])
-  medicines        medicines   @relation(fields: [medicine_id], references: [id])
+  id                 Int        @id @default(autoincrement())
+  reservation_code   String     @unique(map: "reservations_reservation_code_key")
+  user_id            Int?
+  pharmacy_id        Int
+  medicine_id        Int
+  quantity           Int
+  patient_phone      String
+  prescription_url   String?
+  unit_price         Float
+  total_amount       Float
+  payment_method     String     @default("PAY_AT_PHARMACY")
+  payment_status     String     @default("PENDING")
+  status             String     @default("PENDING")
+  reservation_status String     @default("PENDING")
+  customer_message   String?
+  expires_at         DateTime
+  created_at         DateTime   @default(now())
+  updated_at         DateTime   @updatedAt
+  users              users?     @relation(fields: [user_id], references: [id])
+  pharmacies         pharmacies @relation(fields: [pharmacy_id], references: [id])
+  medicines          medicines  @relation(fields: [medicine_id], references: [id])
+  payments           payments[]
+
+  @@index([patient_phone], map: "reservations_patient_phone_idx")
+  @@index([pharmacy_id, reservation_status], map: "reservations_pharmacy_status_idx")
+  @@index([expires_at], map: "reservations_expires_at_idx")
+  @@index([user_id], map: "reservations_user_id_idx")
+}
+
+model payments {
+  id                 Int        @id @default(autoincrement())
+  reservation_id     Int        @unique
+  patient_phone      String
+  amount             Float
+  method             String
+  provider           String?
+  provider_reference String?
+  provider_status    String?
+  idempotency_key    String     @unique
+  status             String     @default("PENDING")
+  rejection_reason   String?
+  approved_by        String?
+  approved_at        DateTime?
+  rejected_by        String?
+  rejected_at        DateTime?
+  created_at         DateTime   @default(now())
+  updated_at         DateTime   @updatedAt
+  reservations       reservations @relation(fields: [reservation_id], references: [id])
+
+  @@index([status], map: "payments_status_idx")
+  @@index([status, created_at], map: "payments_status_created_idx")
 }

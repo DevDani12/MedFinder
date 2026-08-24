@@ -1,13 +1,21 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
 import SearchResults from "../components/SearchResults";
 import MapView from "../components/MapView";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import NotificationBell from "../components/NotificationBell";
 import { validatePhone } from "../utils/validation";
 
 const C = { primary: "#008E9B", dark: "#083F4D", mint: "#EDF6F7", white: "#FFFFFF" };
+
+const PAYMENT_METHODS = [
+  { value: "PAY_AT_PHARMACY", icon: "fa-solid fa-cash-register", requiresOnline: false, recommended: true },
+  { value: "TELEBIRR", icon: "fa-solid fa-mobile-screen", img: "/telebirr.svg", requiresOnline: true },
+  { value: "CBE_BIRR", icon: "fa-solid fa-mobile-screen-button", img: "/cbe-birr.svg", requiresOnline: true },
+];
 
 const categories = [
   { icon: "fa-solid fa-tablets", name: "Pain Relief", count: "124" },
@@ -71,21 +79,73 @@ function NavTabs({ active, onTabChange, resultCount, hasSelection }) {
 
 function TopNav({ activeScreen, setActiveScreen, searchResults, selectedItem }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isAuthenticated, user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  function handleLogout() {
+    setMenuOpen(false);
+    logout();
+    navigate("/");
+  }
+
   return (
     <nav className="sticky top-0 z-50 border-b backdrop-blur-xl" style={{ backgroundColor: "#fffffffa", borderColor: "#e5e7eb" }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold" style={{ backgroundColor: C.primary }}>
-              <i className="fa-solid fa-heart-pulse"></i>
-            </div>
-            <span className="text-lg font-bold" style={{ color: C.dark }}>
-              <span style={{ color: C.primary }}>Med</span>Finder
-            </span>
+            <Link to="/" className="flex items-center gap-2">
+              <img src="/logo.png" alt="MedFinder" className="w-9 h-9 rounded-lg object-cover" />
+              <span className="text-lg font-bold" style={{ color: C.dark }}>
+                <span style={{ color: C.primary }}>Med</span>Finder
+              </span>
+            </Link>
           </div>
           <NavTabs active={activeScreen} onTabChange={setActiveScreen} resultCount={searchResults.length} hasSelection={!!selectedItem} />
           <div className="flex items-center gap-2">
             <LanguageSwitcher minimal />
+            {!isAuthenticated ? (
+              <>
+                <Link to="/login" className="text-xs font-semibold px-3 py-2 rounded-lg transition-all hover:opacity-80 hidden sm:inline-block" style={{ color: C.primary }}>
+                  {t("auth.login")}
+                </Link>
+                <Link to="/register" className="text-xs font-bold px-3 py-2 rounded-lg text-white transition-all hover:opacity-90" style={{ backgroundColor: C.primary }}>
+                  {t("auth.register")}
+                </Link>
+              </>
+            ) : (
+              <>
+                <NotificationBell />
+                <div className="relative">
+                <button onClick={() => setMenuOpen(!menuOpen)} className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold transition-all hover:opacity-90" style={{ backgroundColor: C.primary }}>
+                  {(user?.username || "?").charAt(0).toUpperCase()}
+                </button>
+                {menuOpen && (
+                  <>
+                    <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)}></div>
+                    <div className="absolute right-0 mt-2 z-50 w-52 rounded-xl border p-1.5 shadow-xl" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+                      <div className="px-3 py-2 border-b mb-1" style={{ borderColor: "#f3f4f6" }}>
+                        <p className="text-sm font-bold truncate" style={{ color: C.dark }}>{user?.username}</p>
+                        <p className="text-[11px]" style={{ color: "#9ca3af" }}>{t("auth.customer")}</p>
+                      </div>
+                      <Link to="/profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-80" style={{ color: "#374151" }}>
+                        <i className="fa-solid fa-user" style={{ color: C.primary }}></i>
+                        <span>{t("nav.profile")}</span>
+                      </Link>
+                      <Link to="/my-reservations" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-80" style={{ color: "#374151" }}>
+                        <i className="fa-solid fa-boxes-stacked" style={{ color: C.primary }}></i>
+                        <span>{t("nav.myReservations")}</span>
+                      </Link>
+                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors hover:opacity-80" style={{ color: "#dc2626" }}>
+                        <i className="fa-solid fa-right-from-bracket"></i>
+                        <span>{t("nav.logout")}</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -106,7 +166,7 @@ function BackBtn({ onClick, label }) {
   );
 }
 
-function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearch, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation, onMedClick, setUserLat, setUserLon, setLocationName, setLocationStatus }) {
+function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearch, userLat, userLon, locationName, getLocation, locationStatus, showManualInput, setShowManualInput, manualLat, setManualLat, manualLon, setManualLon, applyManualLocation, onMedClick, onTrack, setUserLat, setUserLon, setLocationName, setLocationStatus }) {
   const { t } = useTranslation();
   return (
     <>
@@ -213,6 +273,12 @@ function HomeView({ searchQuery, setSearchQuery, error, isSearching, handleSearc
             </div>
           )}
         </div>
+
+        {/* Track my reservations */}
+        <button onClick={onTrack} className="flex items-center gap-2 text-xs font-bold mb-8 px-4 py-2.5 rounded-xl border transition-all hover:opacity-90" style={{ backgroundColor: C.white, borderColor: "#e5e7eb", color: C.primary }}>
+          <i className="fa-solid fa-calendar-check"></i>
+          {t("track.title")}
+        </button>
 
         {/* Categories */}
         <h2 className="text-lg font-bold mb-4" style={{ color: C.dark }}>{t("search.quickMeds")}</h2>
@@ -326,8 +392,9 @@ function DetailView({ item, onBack, onReserve }) {
   );
 }
 
-function ReserveView({ item, qty, setQty, phone, setPhone, preview, onFile, total, onSubmit, onBack, phoneErr, phoneTouched, setPhoneTouched, validatePhone }) {
+function ReserveView({ item, qty, setQty, phone, setPhone, preview, onFile, total, onSubmit, onBack, phoneErr, phoneTouched, setPhoneTouched, validatePhone, method, setMethod, message, setMessage }) {
   const { t } = useTranslation();
+  const MAX_MSG = 500;
   return (
     <Screen className="max-w-lg mx-auto">
       <BackBtn onClick={onBack} label={t("nav.back")} />
@@ -374,14 +441,95 @@ function ReserveView({ item, qty, setQty, phone, setPhone, preview, onFile, tota
             </div>
           </div>
         )}
+        <div>
+          <label className="text-xs font-semibold mb-1.5 block" style={{ color: "#374151" }}>{t("reserve.message")}</label>
+          <textarea
+            placeholder={t("reserve.messagePlaceholder")}
+            value={message}
+            maxLength={MAX_MSG}
+            onChange={e => setMessage(e.target.value)}
+            rows={3}
+            className="w-full border rounded-xl py-2.5 px-4 text-sm focus:outline-none resize-none"
+            style={{ borderColor: "#e5e7eb", color: "#1f2937" }}
+          />
+          <p className="text-[11px] mt-1 text-right" style={{ color: "#9ca3af" }}>{message.length} / {MAX_MSG}</p>
+        </div>
         <div className="rounded-xl border p-4 flex justify-between items-center" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
           <span className="text-sm" style={{ color: "#6b7280" }}>{t("reserve.total")}</span>
           <span className="text-xl font-bold" style={{ color: C.primary }}>{total} {t("search.birr")}</span>
         </div>
+
+        <div>
+          <label className="text-xs font-semibold mb-1.5 block" style={{ color: "#374151" }}>{t("payment.method")}</label>
+          <div className="grid grid-cols-2 gap-2">
+            {PAYMENT_METHODS.map(m => (
+              <button
+                key={m.value}
+                type="button"
+                onClick={() => setMethod(m.value)}
+                className="relative flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all"
+                style={{
+                  backgroundColor: method === m.value ? C.mint : C.white,
+                  borderColor: method === m.value ? C.primary : "#e5e7eb",
+                  color: method === m.value ? C.primary : "#6b7280",
+                }}
+              >
+                {m.recommended && (
+                  <span className="absolute -top-2 -right-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ backgroundColor: "#059669" }}>
+                    {t("payment.recommended")}
+                  </span>
+                )}
+                {m.img ? (
+                  <img src={m.img} alt={t(`payment.${m.value.toLowerCase()}`)} className="h-5 w-auto object-contain" />
+                ) : (
+                  <i className={m.icon}></i>
+                )}
+                <span>{t(`payment.${m.value.toLowerCase()}`)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <button type="submit" className="w-full font-bold py-3 rounded-xl text-white transition-all hover:opacity-90 text-sm" style={{ backgroundColor: "#059669" }}>
-          <i className="fa-solid fa-lock mr-2"></i>{t("reserve.confirm")}
+          <i className="fa-solid fa-arrow-right mr-2"></i>{t("reserve.review")}
         </button>
       </form>
+    </Screen>
+  );
+}
+
+function ReviewView({ item, qty, total, method, message, submitting, onSubmit, onBack }) {
+  const { t } = useTranslation();
+  const unitPrice = item.price;
+  return (
+    <Screen className="max-w-lg mx-auto">
+      <BackBtn onClick={onBack} label={t("nav.back")} />
+      <h3 className="text-xl font-bold mb-5" style={{ color: C.dark }}>{t("review.title")}</h3>
+      <div className="rounded-2xl border p-5 space-y-3 mb-6" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("review.medicine")}</span><span className="font-semibold" style={{ color: C.dark }}>{item.brand_name}{item.dosage ? ` (${item.dosage})` : ""}</span></div>
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("review.pharmacy")}</span><span className="font-semibold" style={{ color: C.dark }}>{item.pharmacy_name}</span></div>
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("reserve.quantity")}</span><span className="font-semibold" style={{ color: C.dark }}>{qty}</span></div>
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("review.unitPrice")}</span><span className="font-semibold" style={{ color: C.dark }}>{unitPrice.toFixed(2)} {t("search.birr")}</span></div>
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("review.subtotal")}</span><span className="font-semibold" style={{ color: C.dark }}>{(unitPrice * qty).toFixed(2)} {t("search.birr")}</span></div>
+          <div><span className="text-xs block" style={{ color: "#9ca3af" }}>{t("payment.method")}</span><span className="font-semibold" style={{ color: C.dark }}>{t(`payment.${method.toLowerCase()}`)}</span></div>
+        </div>
+        {message && (
+          <div className="border-t pt-3" style={{ borderColor: "#e5e7eb" }}>
+            <span className="text-xs block mb-1" style={{ color: "#9ca3af" }}>{t("reserve.message")}</span>
+            <p className="text-sm" style={{ color: "#374151" }}>"{message}"</p>
+          </div>
+        )}
+        <div className="border-t pt-3 flex justify-between items-center" style={{ borderColor: "#e5e7eb" }}>
+          <span className="text-sm font-semibold" style={{ color: "#6b7280" }}>{t("reserve.total")}</span>
+          <span className="text-2xl font-bold" style={{ color: C.primary }}>{total} {t("search.birr")}</span>
+        </div>
+      </div>
+      <button onClick={onSubmit} disabled={submitting}
+        className="w-full font-bold py-3.5 rounded-xl text-white transition-all hover:opacity-90 text-sm flex items-center justify-center gap-2 disabled:opacity-70"
+        style={{ backgroundColor: C.primary }}>
+        {submitting ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-lock"></i>}
+        <span>{submitting ? t("review.submitting") : t("review.submitOrder")}</span>
+      </button>
     </Screen>
   );
 }
@@ -413,6 +561,198 @@ function SuccessView({ booking, onHome }) {
         <button onClick={onHome} className="w-full font-semibold py-3 rounded-xl border transition-all hover:opacity-80 text-sm" style={{ backgroundColor: C.white, borderColor: "#e5e7eb", color: "#6b7280" }}>
           <i className="fa-solid fa-house mr-2"></i>{t("nav.backHome")}
         </button>
+      </div>
+    </Screen>
+  );
+}
+
+function PaymentView({ booking, onBack, onTrack }) {
+  const { t } = useTranslation();
+  return (
+    <Screen className="max-w-lg mx-auto">
+      <BackBtn onClick={onBack} label={t("nav.back")} />
+      <h3 className="text-xl font-bold mb-5" style={{ color: C.dark }}>{t("payment.title")}</h3>
+
+      <div className="rounded-xl border p-6 text-center mb-5" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+        <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl mx-auto mb-3" style={{ backgroundColor: "#fef3c7", color: "#d97706" }}>
+          <i className="fa-solid fa-hourglass-half"></i>
+        </div>
+        <p className="text-xs" style={{ color: "#6b7280" }}>{t("reserve.total")}</p>
+        <p className="text-3xl font-bold my-1" style={{ color: C.dark }}>{booking.totalPrice} {t("search.birr")}</p>
+        <p className="text-xs font-bold" style={{ color: C.primary }}>{t(`payment.${booking.method.toLowerCase()}`)}</p>
+      </div>
+
+      <div className="rounded-xl border p-4 text-sm space-y-2 mb-6" style={{ backgroundColor: "#f9fafb", borderColor: "#e5e7eb" }}>
+        <div className="flex justify-between">
+          <span style={{ color: "#6b7280" }}>{t("success.bookingId")}</span>
+          <span className="font-mono font-bold" style={{ color: C.primary }}>{booking.reference}</span>
+        </div>
+        <div className="flex justify-between">
+          <span style={{ color: "#6b7280" }}>{t("payment.status")}</span>
+          <span className="font-semibold" style={{ color: "#d97706" }}>
+            <i className="fa-solid fa-hourglass-half mr-1"></i>{t("payment.pending")}
+          </span>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border p-5 mb-6 space-y-3" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+        {[
+          { label: t("payment.stepSubmitted"), done: true },
+          { label: t("payment.stepPaymentPending"), done: true },
+          { label: t("payment.stepAdminVerification"), done: false },
+        ].map((step, i) => (
+          <div key={i} className="flex items-center gap-3">
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] shrink-0 ${step.done ? "text-white" : ""}`}
+              style={step.done ? { backgroundColor: "#059669" } : { backgroundColor: "#fef3c7", color: "#d97706" }}>
+              <i className={`fa-solid ${step.done ? "fa-check" : "fa-hourglass-half"}`}></i>
+            </span>
+            <span className="text-sm" style={{ color: step.done ? C.dark : "#92400e" }}>{step.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <button onClick={onTrack}
+        className="w-full font-bold py-3 rounded-xl text-white transition-all hover:opacity-90 text-sm"
+        style={{ backgroundColor: C.primary }}>
+        <i className="fa-solid fa-calendar-check mr-2"></i>{t("track.title")}
+      </button>
+    </Screen>
+  );
+}
+
+const STATUS_STYLES = {
+  PENDING: { bg: "#fffbeb", color: "#b45309", icon: "fa-solid fa-hourglass-half" },
+  PAYMENT_PENDING: { bg: "#fef3c7", color: "#d97706", icon: "fa-solid fa-hourglass-half" },
+  PAYMENT_REJECTED: { bg: "#fee2e2", color: "#dc2626", icon: "fa-solid fa-circle-xmark" },
+  CONFIRMED: { bg: "#f0f9fa", color: C.primary, icon: "fa-solid fa-circle-check" },
+  PREPARING: { bg: "#f5f3ff", color: "#6d28d9", icon: "fa-solid fa-box-open" },
+  READY_FOR_PICKUP: { bg: "#f5f3ff", color: "#6d28d9", icon: "fa-solid fa-bag-shopping" },
+  COMPLETED: { bg: "#d1fae5", color: "#059669", icon: "fa-solid fa-check-double" },
+  CANCELLED: { bg: "#fee2e2", color: "#dc2626", icon: "fa-solid fa-ban" },
+  EXPIRED: { bg: "#f3f4f6", color: "#6b7280", icon: "fa-solid fa-clock-rotate-left" },
+};
+
+const TIMELINE_STEPS = ["PAYMENT_PENDING", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "COMPLETED"];
+
+function StatusTimeline({ status, rejectedReason }) {
+  const { t } = useTranslation();
+  if (status === "PAYMENT_REJECTED") {
+    return (
+      <div className="rounded-xl p-3 mb-3 space-y-1.5" style={{ backgroundColor: "#fef2f2", border: "1px solid #fecaca" }}>
+        <p className="text-xs font-bold flex items-center gap-1.5" style={{ color: "#dc2626" }}>
+          <i className="fa-solid fa-circle-xmark"></i>{t("payment.rejected")}
+        </p>
+        {rejectedReason && (
+          <p className="text-xs" style={{ color: "#991b1b" }}>{t("payment.rejectionReason")}: {rejectedReason}</p>
+        )}
+      </div>
+    );
+  }
+  const idx = TIMELINE_STEPS.indexOf(status);
+  const reached = idx >= 0 ? idx : TIMELINE_STEPS.length;
+  return (
+    <div className="space-y-2 mb-3">
+      {TIMELINE_STEPS.slice(0, 4).map((step, i) => {
+        const done = i <= reached;
+        const isLast = i === Math.min(reached, 3);
+        return (
+          <div key={step} className="flex items-center gap-2.5">
+            <div className="flex flex-col items-center">
+              <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] shrink-0 ${done ? "text-white" : ""}`}
+                style={done ? { backgroundColor: "#059669" } : { backgroundColor: "#f3f4f6", color: "#9ca3af" }}>
+                <i className={`fa-solid ${done ? "fa-check" : i === reached + 1 ? "fa-hourglass-half" : "fa-minus"}`}></i>
+              </span>
+              {!isLast && <span className="w-px h-4 my-0.5" style={{ backgroundColor: done ? "#059669" : "#e5e7eb" }}></span>}
+            </div>
+            <span className="text-xs" style={{ color: done ? C.dark : "#9ca3af", fontWeight: done ? 600 : 400 }}>
+              {t(`status.${step.toLowerCase()}`)}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function TrackView({ trackPhone, setTrackPhone, reservations, tracking, onTrack, onBack, onRetry }) {
+  const { t } = useTranslation();
+  return (
+    <Screen className="max-w-2xl mx-auto">
+      <BackBtn onClick={onBack} label={t("nav.back")} />
+      <h3 className="text-xl font-bold mb-5" style={{ color: C.dark }}>{t("track.title")}</h3>
+
+      <form onSubmit={onTrack} className="flex gap-2 mb-6">
+        <input
+          type="tel"
+          placeholder={t("track.phone")}
+          value={trackPhone}
+          onChange={e => setTrackPhone(e.target.value)}
+          className="flex-1 border rounded-xl py-2.5 px-4 text-sm focus:outline-none"
+          style={{ borderColor: "#e5e7eb", color: "#1f2937" }}
+          required
+        />
+        <button type="submit" disabled={tracking} className="text-white font-semibold px-5 py-2.5 rounded-xl text-xs transition-all hover:opacity-90 disabled:opacity-60" style={{ backgroundColor: C.primary }}>
+          {tracking ? <i className="fa-solid fa-circle-notch animate-spin"></i> : <i className="fa-solid fa-magnifying-glass mr-1.5"></i>}
+          <span>{tracking ? t("track.searching") : t("track.check")}</span>
+        </button>
+      </form>
+
+      {!tracking && reservations.length === 0 && (
+        <div className="text-center py-10 text-sm" style={{ color: "#9ca3af" }}>
+          <i className="fa-solid fa-calendar-check text-3xl block mb-2 opacity-50"></i>
+          {t("track.empty")}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {reservations.map(r => {
+          const st = STATUS_STYLES[r.reservation_status] || STATUS_STYLES.PENDING;
+          return (
+            <div key={r.id} className="rounded-xl border p-4" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-mono font-bold text-sm" style={{ color: C.primary }}>{r.reservation_code}</span>
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5" style={{ backgroundColor: st.bg, color: st.color }}>
+                  <i className={st.icon}></i>
+                  {t(`status.${String(r.reservation_status).toLowerCase()}`) || r.reservation_status}
+                </span>
+              </div>
+              <div className="text-sm space-y-1 mb-2">
+                <p className="font-semibold" style={{ color: C.dark }}>
+                  {r.medicine ? `${r.medicine.name}${r.medicine.dosage ? ` (${r.medicine.dosage})` : ""}` : "—"}
+                </p>
+                <p className="text-xs" style={{ color: "#6b7280" }}>
+                  <i className="fa-solid fa-hospital mr-1.5" style={{ color: C.primary }}></i>
+                  {r.pharmacy ? r.pharmacy.name : "—"}
+                </p>
+              </div>
+
+              <StatusTimeline status={r.reservation_status} rejectedReason={r.payment?.rejection_reason} />
+
+              {r.customer_message && (
+                <div className="rounded-xl p-3 mb-2" style={{ backgroundColor: "#f0f9fa", border: "1px solid #d4edee" }}>
+                  <p className="text-[11px] font-bold mb-1" style={{ color: C.primary }}>
+                    <i className="fa-solid fa-message mr-1"></i>{t("track.message")}
+                  </p>
+                  <p className="text-xs" style={{ color: "#374151" }}>{r.customer_message}</p>
+                </div>
+              )}
+
+              {r.reservation_status === "PAYMENT_REJECTED" && (
+                <button onClick={() => onRetry(r)} className="w-full text-white font-bold py-2.5 rounded-xl text-xs transition-all hover:opacity-90 mb-2"
+                  style={{ backgroundColor: "#059669" }}>
+                  <i className="fa-solid fa-rotate mr-1.5"></i>{t("payment.retry")}
+                </button>
+              )}
+
+              <div className="flex items-center justify-between border-t pt-2.5 text-xs" style={{ borderColor: "#e5e7eb" }}>
+                <span style={{ color: "#6b7280" }}>{r.quantity} x {r.unit_price} = <b style={{ color: C.dark }}>{r.total_amount} {t("search.birr")}</b></span>
+                <span className="font-semibold" style={{ color: "#6b7280" }}>
+                  {r.payment ? t(`payment.${r.payment_method.toLowerCase()}`) : ""}
+                </span>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </Screen>
   );
@@ -493,6 +833,9 @@ function MedicineModal({ med, onClose }) {
 
 export default function NewHome() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -515,10 +858,40 @@ export default function NewHome() {
   const [phoneErr, setPhoneErr] = useState(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [selectedMed, setSelectedMed] = useState(null);
+  const [method, setMethod] = useState("PAY_AT_PHARMACY");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [trackPhone, setTrackPhone] = useState("");
+  const [reservations, setReservations] = useState([]);
+  const [tracking, setTracking] = useState(false);
 
   useEffect(() => {
     getLocation();
   }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const raw = sessionStorage.getItem("medfinder.intent");
+    if (!raw) return;
+    sessionStorage.removeItem("medfinder.intent");
+    try {
+      const intent = JSON.parse(raw);
+      if (intent.action === "reserve" && intent.item) {
+        setSelectedItem(intent.item);
+        setSearchResults([intent.item]);
+        setScreen("RESERVE");
+      }
+    } catch { /* ignore malformed intent */ }
+  }, [isAuthenticated]);
+
+  function handleReserveClick() {
+    if (!isAuthenticated) {
+      sessionStorage.setItem("medfinder.intent", JSON.stringify({ action: "reserve", item: selectedItem }));
+      setShowLoginPrompt(true);
+      return;
+    }
+    setScreen("RESERVE");
+  }
 
   function applyManualLocation() {
     const lat = parseFloat(manualLat);
@@ -557,10 +930,61 @@ export default function NewHome() {
     const err = validatePhone(phone); setPhoneErr(err); setPhoneTouched(true);
     if (err) return;
     if (selectedItem.is_controlled && !prescriptionFile) { alert(t("reserve.needPrescription")); return; }
+    setScreen("REVIEW");
+  }
+
+  async function handleSubmitOrder() {
+    setSubmitting(true);
     try {
-      const res = await api.post("/reservations", { pharmacy_id: selectedItem.pharmacy_id, medicine_id: selectedItem.medicine_id, quantity: qty, patient_phone: phone, prescription_url: null });
-      setBooking({ reference: "RES-" + res.data.reservation_id, pharmacy: selectedItem.pharmacy_name, medicine: `${selectedItem.brand_name}${selectedItem.dosage ? " (" + selectedItem.dosage + ")" : ""}`, qty, totalPrice: (selectedItem.price * qty).toFixed(2), phone });
-      setScreen("SUCCESS");
+      let prescriptionUrl = null;
+      if (selectedItem.is_controlled && prescriptionFile) {
+        const fd = new FormData();
+        fd.append("prescription", prescriptionFile);
+        const up = await api.post("/reservations/upload", fd);
+        prescriptionUrl = up.data.url;
+      }
+      const res = await api.post("/reservations", {
+        pharmacy_id: selectedItem.pharmacy_id, medicine_id: selectedItem.medicine_id,
+        quantity: qty, patient_phone: phone, prescription_url: prescriptionUrl,
+        payment_method: method, customer_message: message.trim() || null,
+      });
+      const data = res.data.data;
+      setBooking({
+        reference: data.reservation_code,
+        reservationId: data.id,
+        paymentId: data.payment?.id,
+        pharmacy: selectedItem.pharmacy_name,
+        medicine: `${selectedItem.brand_name}${selectedItem.dosage ? " (" + selectedItem.dosage + ")" : ""}`,
+        qty,
+        totalPrice: (selectedItem.price * qty).toFixed(2),
+        phone,
+        method,
+        status: data.reservation_status,
+      });
+      const requiresOnline = (PAYMENT_METHODS.find(m => m.value === method) || {}).requiresOnline;
+      setScreen(requiresOnline ? "PAYMENT" : "SUCCESS");
+    } catch (err) { alert(err.response?.data?.error || t("common.error")); }
+    finally { setSubmitting(false); }
+  }
+
+  async function handleTrack(e) {
+    if (e) e.preventDefault();
+    if (!trackPhone.trim()) return;
+    setTracking(true);
+    try {
+      const res = await api.get(`/reservations/my?phone=${encodeURIComponent(trackPhone.trim())}`);
+      setReservations(res.data);
+    } catch (err) { alert(err.response?.data?.error || t("common.error")); }
+    finally { setTracking(false); }
+  }
+
+  async function handleRetry(r) {
+    if (!r.payment?.id) return;
+    if (!confirm(t("payment.retryConfirm"))) return;
+    try {
+      await api.post(`/payments/${r.payment.id}/retry`, { phone: trackPhone.trim() || r.patient_phone, code: r.reservation_code });
+      alert(t("payment.retryDone"));
+      handleTrack(null);
     } catch (err) { alert(err.response?.data?.error || t("common.error")); }
   }
 
@@ -572,16 +996,17 @@ export default function NewHome() {
   function reset() {
     setScreen("HOME"); setSearchQuery(""); setPrescriptionPreview(null); setPrescriptionFile(null);
     setPhone(""); setQty(1); setShowManual(false); setManualLat(""); setManualLon("");
+    setBooking(null); setMethod("PAY_AT_PHARMACY"); setMessage(""); setSubmitting(false);
   }
 
   const total = selectedItem ? (selectedItem.price * qty).toFixed(2) : "0.00";
   const isResults = screen === "RESULTS";
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: C.white }}>
+    <div className="min-h-screen" style={{ backgroundColor: C.white, color: C.dark }}>
       {!isResults && <TopNav activeScreen={screen} setActiveScreen={setScreen} searchResults={searchResults} selectedItem={selectedItem} />}
 
-      {screen === "HOME" && <HomeView searchQuery={searchQuery} setSearchQuery={setSearchQuery} error={error} isSearching={isSearching} handleSearch={handleSearch} userLat={userLat} userLon={userLon} locationName={locationName} getLocation={getLocation} locationStatus={locationStatus} showManualInput={showManual} setShowManualInput={setShowManual} manualLat={manualLat} setManualLat={setManualLat} manualLon={manualLon} setManualLon={setManualLon} applyManualLocation={applyManualLocation} onMedClick={setSelectedMed} setUserLat={setUserLat} setUserLon={setUserLon} setLocationName={setLocationName} setLocationStatus={setLocationStatus} />}
+      {screen === "HOME" && <HomeView searchQuery={searchQuery} setSearchQuery={setSearchQuery} error={error} isSearching={isSearching} handleSearch={handleSearch} userLat={userLat} userLon={userLon} locationName={locationName} getLocation={getLocation} locationStatus={locationStatus} showManualInput={showManual} setShowManualInput={setShowManual} manualLat={manualLat} setManualLat={setManualLat} manualLon={manualLon} setManualLon={setManualLon} applyManualLocation={applyManualLocation} onMedClick={setSelectedMed} onTrack={() => { setTrackPhone(booking?.phone || phone); setReservations([]); setScreen("TRACK"); }} setUserLat={setUserLat} setUserLon={setUserLon} setLocationName={setLocationName} setLocationStatus={setLocationStatus} />}
 
       {isResults && (
         <>
@@ -605,13 +1030,41 @@ export default function NewHome() {
         </>
       )}
 
-      {screen === "DETAIL" && selectedItem && <DetailView item={selectedItem} onBack={() => setScreen("RESULTS")} onReserve={() => setScreen("RESERVE")} />}
-      {screen === "RESERVE" && selectedItem && <ReserveView item={selectedItem} qty={qty} setQty={setQty} phone={phone} setPhone={setPhone} preview={prescriptionPreview} onFile={handleFile} total={total} onSubmit={handleReserve} onBack={() => setScreen("DETAIL")} phoneErr={phoneErr} phoneTouched={phoneTouched} setPhoneTouched={setPhoneTouched} validatePhone={validatePhone} />}
+      {screen === "DETAIL" && selectedItem && <DetailView item={selectedItem} onBack={() => setScreen("RESULTS")} onReserve={handleReserveClick} />}
+      {screen === "RESERVE" && selectedItem && <ReserveView item={selectedItem} qty={qty} setQty={setQty} phone={phone} setPhone={setPhone} preview={prescriptionPreview} onFile={handleFile} total={total} onSubmit={handleReserve} onBack={() => setScreen("DETAIL")} phoneErr={phoneErr} phoneTouched={phoneTouched} setPhoneTouched={setPhoneTouched} validatePhone={validatePhone} method={method} setMethod={setMethod} message={message} setMessage={setMessage} />}
+      {screen === "REVIEW" && selectedItem && <ReviewView item={selectedItem} qty={qty} total={total} method={method} message={message} submitting={submitting} onSubmit={handleSubmitOrder} onBack={() => setScreen("RESERVE")} />}
+      {screen === "PAYMENT" && booking && <PaymentView booking={booking} onBack={() => setScreen("RESERVE")} onTrack={() => { setTrackPhone(booking.phone); setReservations([]); setScreen("TRACK"); }} />}
+      {screen === "TRACK" && <TrackView trackPhone={trackPhone} setTrackPhone={setTrackPhone} reservations={reservations} tracking={tracking} onTrack={handleTrack} onBack={() => setScreen("HOME")} onRetry={handleRetry} />}
       {screen === "SUCCESS" && booking && <SuccessView booking={booking} onHome={reset} />}
 
       <MedicineModal med={selectedMed} onClose={() => setSelectedMed(null)} />
 
-      {!isResults && screen !== "DETAIL" && screen !== "RESERVE" && screen !== "SUCCESS" && (
+      {showLoginPrompt && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4" style={{ backgroundColor: "rgba(8,63,77,0.55)" }}>
+          <div className="rounded-2xl border p-6 sm:p-8 max-w-sm w-full shadow-2xl" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
+            <div className="text-center mb-5">
+              <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto mb-3" style={{ backgroundColor: C.mint, color: C.primary }}>
+                <i className="fa-solid fa-lock"></i>
+              </div>
+              <h3 className="text-lg font-bold" style={{ color: C.dark }}>{t("reserve.loginTitle")}</h3>
+              <p className="text-sm mt-1" style={{ color: "#6b7280" }}>{t("reserve.loginPrompt")}</p>
+            </div>
+            <div className="space-y-3">
+              <button onClick={() => navigate("/login?next=/")} className="w-full text-white py-3 rounded-xl font-bold text-sm transition-all hover:opacity-90" style={{ backgroundColor: C.primary }}>
+                {t("auth.login")}
+              </button>
+              <button onClick={() => navigate("/register?next=/")} className="w-full py-3 rounded-xl font-bold text-sm transition-all hover:opacity-90" style={{ backgroundColor: C.mint, color: C.primary, border: `1px solid ${C.primary}` }}>
+                {t("auth.createAccount")}
+              </button>
+              <button onClick={() => setShowLoginPrompt(false)} className="w-full py-2 text-xs font-medium transition-colors hover:opacity-70" style={{ color: "#9ca3af" }}>
+                {t("common.cancel")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!isResults && screen !== "DETAIL" && screen !== "RESERVE" && screen !== "REVIEW" && screen !== "PAYMENT" && screen !== "TRACK" && screen !== "SUCCESS" && (
         <footer className="text-center py-6 border-t text-xs" style={{ borderColor: "#e5e7eb", color: "#9ca3af" }}>
           <p>&copy; 2026 MedFinder &mdash; {t("app.tagline")}</p>
         </footer>

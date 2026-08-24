@@ -101,9 +101,7 @@ export default function PharmacyRegister() {
 
         <div className="rounded-2xl border p-6 sm:p-8" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
           <div className="text-center mb-6">
-            <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto mb-3" style={{ backgroundColor: C.mint, color: C.primary }}>
-              <i className="fa-solid fa-hospital"></i>
-            </div>
+            <img src="/logo.png" alt="MedFinder" className="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-sm" />
             <h2 className="text-2xl font-bold" style={{ color: C.dark }}>{t("pharmacy.register")}</h2>
             <p className="text-sm mt-1" style={{ color: "#6b7280" }}>{t("pharmacy.registerSubtitle")}</p>
           </div>

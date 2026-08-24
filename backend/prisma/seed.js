@@ -6,16 +6,23 @@ async function main() {
   const hashedPassword = await bcrypt.hash("pharmacy123", 10);
   const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD || "admin123", 10);
 
-  const existing = await prisma.users.findUnique({ where: { email: process.env.ADMIN_EMAIL || "admin@medfinder.com" } });
+  const adminEmail = process.env.ADMIN_EMAIL || "admin@medfinder.com";
+  const existing = await prisma.users.findUnique({ where: { email: adminEmail } });
   if (!existing) {
     await prisma.users.create({
       data: {
-        email: process.env.ADMIN_EMAIL || "admin@medfinder.com",
+        email: adminEmail,
         password: adminPassword,
         role: "admin"
       }
     });
     console.log("Admin user created ✅");
+  } else {
+    await prisma.users.update({
+      where: { email: adminEmail },
+      data: { password: adminPassword }
+    });
+    console.log("Admin password updated ✅");
   }
 
   const pharmacy1 = await prisma.pharmacies.create({

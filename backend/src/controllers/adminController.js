@@ -90,13 +90,43 @@ exports.listReservations = async (req, res) => {
     const reservations = await prisma.reservations.findMany({
       include: {
         pharmacies: true,
-        medicines: true
+        medicines: true,
+        users: {
+          select: { id: true, username: true, full_name: true, email: true, phone: true, national_id: true, location: true },
+        },
       },
       orderBy: { created_at: "desc" }
     });
     res.json(reservations);
   } catch (error) {
     console.error("Admin list reservations error:", error);
+    res.status(500).json({ error: "የውስጥ አገልጋይ ስህተት ተከስቷል!" });
+  }
+};
+
+exports.listUsers = async (req, res) => {
+  try {
+    const users = await prisma.users.findMany({
+      where: { role: "CUSTOMER" },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        password: true,
+        phone: true,
+        full_name: true,
+        location: true,
+        national_id: true,
+        role: true,
+        status: true,
+        created_at: true,
+        _count: { select: { reservations: true } },
+      },
+      orderBy: { created_at: "desc" }
+    });
+    res.json(users);
+  } catch (error) {
+    console.error("Admin list users error:", error);
     res.status(500).json({ error: "የውስጥ አገልጋይ ስህተት ተከስቷል!" });
   }
 };

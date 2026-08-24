@@ -3,10 +3,11 @@ require("dotenv").config();
 const app = require("./app");
 const http = require("http");
 const { Server } = require("socket.io");
+const { startExpirySweeper } = require("./services/expirySweeper");
 
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: "*", methods: ["GET", "POST", "PUT", "DELETE"] }
+  cors: { origin: "*", methods: ["GET", "POST", "PUT", "DELETE", "PATCH"] }
 });
 
 io.on("connection", (socket) => {
@@ -15,6 +16,8 @@ io.on("connection", (socket) => {
 });
 
 app.set("io", io);
+
+startExpirySweeper(io);
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {

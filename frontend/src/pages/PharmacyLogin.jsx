@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import api from "../api/axios";
 import { validateEmail, validatePassword } from "../utils/validation";
@@ -14,6 +14,7 @@ export default function PharmacyLogin() {
   const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -57,16 +58,9 @@ export default function PharmacyLogin() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: C.mint }}>
       <div className="max-w-md w-full">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm transition-colors mb-6 hover:opacity-80" style={{ color: "#6b7280" }}>
-          <i className="fa-solid fa-arrow-left" style={{ color: C.primary }}></i>
-          <span>{t("nav.backHome")}</span>
-        </Link>
-
         <div className="rounded-2xl border p-6 sm:p-8" style={{ backgroundColor: C.white, borderColor: "#e5e7eb" }}>
           <div className="text-center mb-6">
-            <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto mb-3" style={{ backgroundColor: C.mint, color: C.primary }}>
-              <i className="fa-solid fa-hospital"></i>
-            </div>
+            <img src="/logo.png" alt="MedFinder" className="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-sm" />
             <h2 className="text-2xl font-bold" style={{ color: C.dark }}>{t("auth.pharmacyLogin")}</h2>
             <p className="text-sm mt-1" style={{ color: "#6b7280" }}>{t("auth.pharmacySubtitle")}</p>
           </div>
@@ -87,8 +81,14 @@ export default function PharmacyLogin() {
             </div>
             <div>
               <label className="block text-sm font-semibold mb-1" style={{ color: "#374151" }}>{t("auth.password")}</label>
-              <input name="password" type="password" value={form.password} onChange={handleChange} onBlur={handleBlur} required placeholder="••••••••"
-                className="w-full border rounded-xl py-3 px-4 text-sm focus:outline-none transition-all" style={{ borderColor: errors.password && touched.password ? "#ef4444" : "#e5e7eb", color: "#1f2937", backgroundColor: C.white }} />
+              <div className="relative">
+                <input name="password" type={showPassword ? "text" : "password"} value={form.password} onChange={handleChange} onBlur={handleBlur} required placeholder="••••••••"
+                  className="w-full border rounded-xl py-3 px-4 pr-11 text-sm focus:outline-none transition-all" style={{ borderColor: errors.password && touched.password ? "#ef4444" : "#e5e7eb", color: "#1f2937", backgroundColor: C.white }} />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={t("auth.showPassword")} title={t("auth.showPassword")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-sm transition-colors hover:opacity-70" style={{ color: "#9ca3af" }}>
+                  <i className={`fa-solid ${showPassword ? "fa-eye-slash" : "fa-eye"}`}></i>
+                </button>
+              </div>
               {errors.password && touched.password && <p className="text-xs mt-1" style={{ color: "#ef4444" }}>{errors.password}</p>}
             </div>
 
